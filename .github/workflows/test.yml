@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The QtDMM developers
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    # a pull request is checked out without a branch, which brew tap needs
+    - run: git switch -C main
+    - run: python3 tools/test_update_cask.py
+    - run: tools/test_cask.sh

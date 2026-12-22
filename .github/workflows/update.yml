@@ -1,0 +1,50 @@
+# Copyright (c) 2026 The QtDMM developers
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Update
+
+# A new QtDMM release: version and checksum into the cask, installed on a Mac,
+# and pushed only when that worked. Daily, or at once with "Run workflow".
+# GitHub stops the daily run after 60 days without a commit here; "Run
+# workflow" works all the same.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: New release?
+      id: new
+      run: |
+        version=$(tools/update_cask.py)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "${version:-the cask is up to date}"
+    - name: Commit
+      if: steps.new.outputs.version != ''
+      env:
+        VERSION: ${{ steps.new.outputs.version }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -am "qtdmm $VERSION"
+    - name: Test
+      if: steps.new.outputs.version != ''
+      run: tools/test_cask.sh
+    - name: Push
+      if: steps.new.outputs.version != ''
+      run: git push origin HEAD:main
