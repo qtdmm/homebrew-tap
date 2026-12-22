@@ -17,7 +17,8 @@ brew update --quiet
 brew --version
 brew tap qtdmm/tap "file://$repo"
 brew trust qtdmm/tap
-brew style qtdmm/tap
+# the cask only: Homebrew's own shell style is not ours
+brew style --cask "$cask"
 brew audit --cask --strict "$cask"
 
 # every program of the disk image has to be in the cask
