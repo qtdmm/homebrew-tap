@@ -6,8 +6,7 @@ cask "qtdmm" do
   version "26.4.1"
   sha256 "0d431cc92382157bb14ccca97445b8569d1faa104769e84dfeb51030e5ebf8c3"
 
-  url "https://github.com/qtdmm/QtDMM/releases/download/#{version}/QtDMM-#{version}-macos.dmg",
-      verified: "github.com/qtdmm/QtDMM/"
+  url "https://github.com/qtdmm/QtDMM/releases/download/#{version}/QtDMM-#{version}-macos.dmg"
   name "QtDMM"
   desc "Readout, plotting and logging for digital multimeters"
   homepage "https://qtdmm.de/"
